@@ -4,7 +4,7 @@ import distance from '@turf/distance';
 
 import { calculateScore } from '../utils/scoring.js';
 
-const ROUND_DURATION = 60;
+const ROUND_DURATION = 200;
 
 export const startRound = async (req, res) => {
     let client;
@@ -167,6 +167,8 @@ export const startRound = async (req, res) => {
                 a.type,
                 a.country,
                 a.municipality,
+                a.latitude,
+                a.longitude,
                 a.iata_code,
                 a.icao_code
              FROM (

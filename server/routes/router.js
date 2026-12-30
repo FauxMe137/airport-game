@@ -3,6 +3,8 @@ import { getRandomAirport } from '../controllers/airportController.js';
 import { createOrResumeSession } from '../controllers/sessionController.js';
 import { startRound } from '../controllers/roundController.js';
 import { submitGuess } from '../controllers/roundController.js'
+import { registerUser, loginUser } from '../controllers/authController.js';
+import { authenticateToken } from '../middleware/authenticateToken.js';
 
 const router = Router();
 
@@ -16,8 +18,12 @@ router.get('/', (req, res) => {
 router.get('/airports/random', getRandomAirport);
 
 // --- Round and Session Routes
-router.post('/sessions', createOrResumeSession);
-router.post('/sessions/rounds/start', startRound);
-router.post('/sessions/rounds/guess', submitGuess);
+router.post('/sessions', authenticateToken, createOrResumeSession);
+router.post('/sessions/rounds/start', authenticateToken, startRound);
+router.post('/sessions/rounds/guess', authenticateToken, submitGuess);
+
+// --- Authentication Routes ---
+router.post('/auth/register', registerUser);
+router.post('/auth/login', loginUser);
 
 export default router;

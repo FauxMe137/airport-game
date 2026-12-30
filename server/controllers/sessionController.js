@@ -29,20 +29,15 @@ export const createOrResumeSession = async (req, res) => {
 
             const rounds = await client.query(
                 `SELECT
-                    gr.id,
-                    gr.round_number,
-                    gr.guessed_at,
-                    a.ident,
-                    a.name,
-                    a.type,
-                    a.country,
-                    a.municipality,
-                    a.iata_code,
-                    a.icao_code
-                 FROM game_rounds gr
-                 JOIN airports a ON gr.airport_id = a.id
-                 WHERE gr.session_id = $1
-                 ORDER BY gr.round_number`,
+                    id,
+                    round_number,
+                    status,
+                    started_at,
+                    completed_at,
+                    guessed_at
+                FROM game_rounds
+                WHERE session_id = $1
+                ORDER BY round_number`,
                 [session.id]
             );
 
@@ -98,19 +93,15 @@ export const createOrResumeSession = async (req, res) => {
         // Retrieve safe round information.
         const rounds = await client.query(
             `SELECT
-                gr.id,
-                gr.round_number,
-                a.ident,
-                a.name,
-                a.type,
-                a.country,
-                a.municipality,
-                a.iata_code,
-                a.icao_code
-             FROM game_rounds gr
-             JOIN airports a ON gr.airport_id = a.id
-             WHERE gr.session_id = $1
-             ORDER BY gr.round_number`,
+                id,
+                round_number,
+                status,
+                started_at,
+                completed_at,
+                guessed_at
+            FROM game_rounds
+            WHERE session_id = $1
+            ORDER BY round_number`,
             [session.id]
         );
 
