@@ -1,16 +1,49 @@
-# React + Vite
+# AeroGuess
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A little game to show my full-stack skills on web development. Can you guess the locations of any airport in the world?
 
-Currently, two official plugins are available:
+## Screenshots
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Screenshot]()
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Secure authentication for user accounts
+- A world map to let players visualize the approximate zones of the airports they are guessing
+- A simple scoring system
+- Persistent game sessions
+- A lightweight leaderboard
 
-## Expanding the ESLint configuration
+## Technologies Used
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- PostgreSQL (through Neon)
+- JavaScript
+- Node.js
+- Turf.js
+- Leaflet
+- React Leaflet
+- React
+- Express.js
+
+## Installation
+
+1. Clone the repository (https://github.com/FauxMe137/airport-game.git).
+2. Install dependencies (npm install).
+3. Start the application (npm run dev).
+
+## Usage
+
+Explain how to use the application.
+
+## Live Demo
+
+[View Project](None for now.)
+
+## Acknowledgements
+
+- Turf.js
+- OurAirports
+
+## License
+
+<!-- Any necessary license -->
