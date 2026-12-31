@@ -4,7 +4,7 @@ import distance from '@turf/distance';
 
 import { calculateScore } from '../utils/scoring.js';
 
-const ROUND_DURATION = 200;
+const ROUND_DURATION = 150;
 
 export const startRound = async (req, res) => {
     let client;
@@ -167,8 +167,6 @@ export const startRound = async (req, res) => {
                 a.type,
                 a.country,
                 a.municipality,
-                a.latitude,
-                a.longitude,
                 a.iata_code,
                 a.icao_code
              FROM (
@@ -363,10 +361,10 @@ export const submitGuess = async (req, res) => {
         // Calculate the round score.
         const score = calculateScore(distanceKm);
 
-        // Save the completed round.
-        await client.query(
+        // Save the completed round, provided the deadline hasn't passed.
+        const completedRound = await client.query(
             `UPDATE game_rounds
-             SET
+            SET
                 guessed_latitude = $1,
                 guessed_longitude = $2,
                 distance_km = $3,
@@ -374,15 +372,60 @@ export const submitGuess = async (req, res) => {
                 guessed_at = clock_timestamp(),
                 completed_at = clock_timestamp(),
                 status = 'completed'
-             WHERE id = $5`,
+            WHERE id = $5
+            AND status = 'in_progress'
+            AND started_at + ($6 * INTERVAL '1 second') > clock_timestamp()
+            RETURNING id`,
             [
                 latitude,
                 longitude,
                 distanceKm,
                 score,
-                round.id
+                round.id,
+                ROUND_DURATION
             ]
         );
+
+        // If the deadline passed before the update, time out the round.
+        if (completedRound.rows.length === 0) {
+            await client.query(
+                `UPDATE game_rounds
+                SET
+                    status = 'timed_out',
+                    score = 0,
+                    completed_at = clock_timestamp()
+                WHERE id = $1`,
+                [round.id]
+            );
+
+            const updatedSession = await client.query(
+                `UPDATE game_sessions
+                SET
+                    rounds_played = rounds_played + 1,
+                    status = CASE
+                        WHEN rounds_played + 1 = 5
+                        THEN 'completed'
+                        ELSE status
+                    END,
+                    completed_at = CASE
+                        WHEN rounds_played + 1 = 5
+                        THEN clock_timestamp()
+                        ELSE completed_at
+                    END
+                WHERE id = $1
+                RETURNING *`,
+                [session.id]
+            );
+
+            await client.query('COMMIT');
+            transactionStarted = false;
+
+            return res.status(409).json({
+                message: 'Time expired. This round received zero points.',
+                round_status: 'timed_out',
+                session: updatedSession.rows[0]
+            });
+        }
 
         // Update the session score and round count.
         const updatedSession = await client.query(

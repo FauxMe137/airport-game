@@ -4,6 +4,7 @@ import { createOrResumeSession } from '../controllers/sessionController.js';
 import { startRound } from '../controllers/roundController.js';
 import { submitGuess } from '../controllers/roundController.js'
 import { registerUser, loginUser } from '../controllers/authController.js';
+import { refreshAccessToken, logout } from '../controllers/tokenController.js';
 import { authenticateToken } from '../middleware/authenticateToken.js';
 
 const router = Router();
@@ -25,5 +26,7 @@ router.post('/sessions/rounds/guess', authenticateToken, submitGuess);
 // --- Authentication Routes ---
 router.post('/auth/register', registerUser);
 router.post('/auth/login', loginUser);
+router.post('/auth/refresh', refreshAccessToken);
+router.post('/auth/logout', logout);
 
 export default router;

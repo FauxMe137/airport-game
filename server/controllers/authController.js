@@ -1,6 +1,28 @@
 import pool from '../config/database.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
-import jwt from 'jsonwebtoken';
+import { generateAccessToken, generateRefreshToken, hashRefreshToken } from '../utils/tokens.js';
+
+const createTokenPair = async (userId) => {
+    const accessToken = generateAccessToken(userId);
+
+    const refreshToken = generateRefreshToken();
+    const refreshTokenHash = hashRefreshToken(refreshToken);
+
+    await pool.query(
+        `INSERT INTO refresh_tokens (
+            user_id,
+            token_hash,
+            expires_at
+        )
+        VALUES ($1, $2, NOW() + INTERVAL '3 days')`,
+        [userId, refreshTokenHash]
+    );
+
+    return {
+        accessToken,
+        refreshToken
+    };
+};
 
 export const registerUser = async (req, res) => {
     try {
@@ -60,16 +82,13 @@ export const registerUser = async (req, res) => {
 
         const user = result.rows[0];
 
-        const token = jwt.sign(
-            { id: user.id },
-            process.env.JWT_SECRET,
-            { expiresIn: '1h' }
-        );
+        const { accessToken, refreshToken } = await createTokenPair(user.id);
 
         return res.status(201).json({
-            message: 'Account created successfully.',
+            message: 'Account created and logged in successfully.',
             user,
-            token
+            accessToken,
+            refreshToken
         });
 
     } catch (error) {
@@ -134,15 +153,12 @@ export const loginUser = async (req, res) => {
         }
 
         // Generate JWT.
-        const token = jwt.sign(
-            { id: user.id },
-            process.env.JWT_SECRET,
-            { expiresIn: '1h' }
-        );
+        const { accessToken, refreshToken } = await createTokenPair(user.id);
 
         return res.status(200).json({
             message: 'Login successful.',
-            token,
+            accessToken,
+            refreshToken,
             user: {
                 id: user.id,
                 username: user.username,
