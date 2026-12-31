@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { getRandomAirport } from '../controllers/airportController.js';
 import { createOrResumeSession } from '../controllers/sessionController.js';
 import { startRound } from '../controllers/roundController.js';
 import { submitGuess } from '../controllers/roundController.js'
@@ -14,9 +13,6 @@ router.get('/', (req, res) => {
         message: 'AeroGuess API is running!'
     });
 });
-
-// --- Airport Routes --- 
-router.get('/airports/random', getRandomAirport);
 
 // --- Round and Session Routes
 router.post('/sessions', authenticateToken, createOrResumeSession);
